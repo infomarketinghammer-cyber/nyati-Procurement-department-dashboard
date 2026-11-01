@@ -87,7 +87,7 @@ export async function askLegalIntelligenceAssistant(
     try {
       const response = await client.models.generateContent({
         model: 'gemini-3.8-flash',
-        contents: `You are the AI Legal Intelligence Advisor for the Legal Department of Nyati.
+        contents: `You are the AI Performance Advisor for the Procurement Department of Nyati.
 You have real-time access to the department's actual KRA/KPI framework, operational records (contracts, RERA compliance, litigations, risks, land due diligence, approvals), and calculated scores.
 
 Analyze the question based ONLY on the factual context provided below.
@@ -131,7 +131,7 @@ ${userQuestion}`,
 
   if (q.includes('below target') || q.includes('behind') || q.includes('at risk')) {
     if (behindKras.length === 0) {
-      return `**Current Performance Status:** All KRAs are currently meeting or exceeding performance benchmarks. The Legal Department has achieved an overall score of **${deptScore.overallScore}%** (${fmtStatus(deptScore.status)}).`;
+      return `**Current Performance Status:** All KRAs are currently meeting or exceeding performance benchmarks. The Procurement Department has achieved an overall score of **${deptScore.overallScore}%** (${fmtStatus(deptScore.status)}).`;
     }
     return `**KRAs Requiring Immediate Attention (${currentPeriod?.name || 'Current Period'}):**\n\n` +
       behindKras

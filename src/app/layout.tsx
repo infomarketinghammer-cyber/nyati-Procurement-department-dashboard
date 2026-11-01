@@ -3,14 +3,14 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 const description =
-  'Enterprise Compliance Department KRA & KPI Management System featuring hierarchical calculation engine, operational registers, SLA tracking, and audit workflows.';
+  'Enterprise Procurement Department KRA & KPI Management System featuring hierarchical calculation engine, operational registers, SLA tracking, and audit workflows.';
 
 export const metadata: Metadata = {
-  title: 'Compliance Department Dashboard',
+  title: 'Procurement Department Dashboard',
   description,
   icons: { icon: { url: '/logo.png', type: 'image/png' } },
   openGraph: {
-    title: 'Compliance Department Dashboard',
+    title: 'Procurement Department Dashboard',
     description,
     type: 'website',
   },

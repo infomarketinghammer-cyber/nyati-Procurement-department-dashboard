@@ -14,7 +14,7 @@ export interface User {
   role: UserRole;
   designation: string;
   department?: string;
-  wing?: 'Leadership' | 'Architecture' | 'Structural' | 'MEP' | 'Administration' | 'Audit' | 'Management' | 'Secretarial & Legal' | 'Legal';
+  wing?: 'Leadership' | 'Architecture' | 'Structural' | 'MEP' | 'Administration' | 'Audit' | 'Management' | 'Secretarial & Legal' | 'Legal' | 'Procurement';
   level?: 1 | 2 | 3;
   managerId?: string | null;
   managerName?: string | null;

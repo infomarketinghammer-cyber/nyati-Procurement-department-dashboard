@@ -88,7 +88,7 @@ export const PersonalDashboardView: React.FC<PersonalDashboardViewProps> = ({
   const isLevel1 = currentUser.level === 1;
   const isLevel2 = currentUser.level === 2;
 
-  const activeDepartment = currentUser.department || 'Legal';
+  const activeDepartment = currentUser.department || 'Procurement';
   const headOfDepartment = allUsers.find((u) => u.level === 1 && u.role === 'LEGAL_HEAD');
   const reportingManager = currentUser.managerId ? allUsers.find((u) => u.id === currentUser.managerId) : undefined;
   const canSubmitWork = Boolean(reportingManager) && currentPeriod.status !== 'LOCKED';

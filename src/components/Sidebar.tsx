@@ -125,7 +125,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <div className="border-l border-white/20 pl-3">
             <h1 className="text-xs font-black text-white tracking-wider uppercase leading-tight">
-              Compliance
+              Procurement
             </h1>
             <p className="text-[10px] font-bold text-teal-100 tracking-wider uppercase mt-0.5">
               Dashboard

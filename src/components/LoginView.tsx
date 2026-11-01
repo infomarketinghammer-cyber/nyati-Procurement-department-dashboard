@@ -27,18 +27,12 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleFormLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !password.trim()) {
-      setErrorMessage('Please enter both corporate email and password');
-      return;
-    }
-
+  const signIn = async (loginEmail: string, loginPassword: string) => {
     setIsLoading(true);
     setErrorMessage('');
 
     try {
-      const data = await api.login(email.trim(), password.trim());
+      const data = await api.login(loginEmail, loginPassword);
       setIsLoading(false);
       onLoginSuccess(data.user);
     } catch (err: any) {
@@ -46,6 +40,21 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
       setIsLoading(false);
     }
   };
+
+  const handleFormLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim() || !password.trim()) {
+      setErrorMessage('Please enter both corporate email and password');
+      return;
+    }
+    await signIn(email.trim(), password.trim());
+  };
+
+  // One-click sign in for the two seeded demo accounts
+  const quickAccessAccounts = [
+    { label: 'Admin', description: 'Head of Procurement', email: 'admin@company.com', password: 'Admin@123', Icon: Crown },
+    { label: 'Employee', description: 'Procurement Executive', email: 'employee@company.com', password: 'Employee@123', Icon: Layers },
+  ];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col justify-between selection:bg-teal-600 selection:text-white">
@@ -65,7 +74,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
             </div>
             <div className="border-l border-white/20 pl-3">
               <h1 className="text-xs font-black text-white tracking-wider uppercase leading-tight">
-                Legal Compliance
+                Procurement
               </h1>
               <p className="text-[10px] font-bold text-teal-200 tracking-wider uppercase mt-0.5">
                 KRA & KPI Performance Management Portal
@@ -83,7 +92,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
             <span className="text-[10px] font-bold tracking-widest text-indigo-700 uppercase bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-full">
               Authorized Sign In
             </span>
-            <h2 className="text-xl font-bold text-slate-900 mt-3">Compliance KRA Portal</h2>
+            <h2 className="text-xl font-bold text-slate-900 mt-3">Procurement KRA Portal</h2>
             <p className="text-xs text-slate-500 mt-1">
               Sign in with your corporate email and password to access your dashboard.
             </p>
@@ -110,7 +119,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
                   aria-label="Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. madhav.oak@company.com"
+                  placeholder="e.g. admin@company.com"
                   className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all font-mono font-medium"
                 />
               </div>
@@ -158,12 +167,34 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
               )}
             </button>
           </form>
+
+          <div className="mt-6 pt-5 border-t border-slate-200">
+            <p className="text-[10px] font-bold tracking-widest text-slate-500 uppercase mb-3">Quick Access</p>
+            <div className="grid grid-cols-2 gap-3">
+              {quickAccessAccounts.map(({ label, description, email: accountEmail, password: accountPassword, Icon }) => (
+                <button
+                  key={label}
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => signIn(accountEmail, accountPassword)}
+                  className="group p-3 bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl text-left transition-all disabled:opacity-50 cursor-pointer"
+                >
+                  <div className="flex items-center justify-between">
+                    <Icon className="w-4 h-4 text-indigo-600" />
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600" />
+                  </div>
+                  <p className="text-xs font-bold text-slate-900 mt-2">{label}</p>
+                  <p className="text-[10px] text-slate-500">{description}</p>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </main>
 
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-3 px-6 text-center text-xs text-slate-500">
-        Nyati Compliance Department • Confidential Performance Management Portal
+        Nyati Procurement Department • Confidential Performance Management Portal
       </footer>
     </div>
   );

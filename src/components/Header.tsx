@@ -128,7 +128,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                   <div className="flex items-center gap-1.5 font-bold text-xs text-slate-800">
                     <Bell className="w-3.5 h-3.5 text-indigo-600" />
-                    Compliance Notifications ({notifications.length})
+                    Notifications ({notifications.length})
                   </div>
                   <div className="flex items-center gap-1">
                     {unreadCount > 0 && (
