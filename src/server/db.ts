@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 import type {
   Organization,
   Company,
@@ -60,19 +62,23 @@ export interface DatabaseState {
   scoringSettings: Record<string, ScoringSettings>; // keyed by organizationId
 }
 
-// In-Memory Normalized Enterprise Database
-class MemoryDatabase {
-  private state: DatabaseState;
+// The data the current API request works on, loaded from and saved to MongoDB by ./store
+export const requestState = new AsyncLocalStorage<DatabaseState>();
 
-  constructor() {
-    this.state = this.seedDatabase();
+// Domain operations on the current request's data
+class ProcurementDatabase {
+  private get state(): DatabaseState {
+    const state = requestState.getStore();
+    if (!state) throw new Error('Database accessed outside runWithDatabase().');
+    return state;
   }
 
   public getState(): DatabaseState {
     return this.state;
   }
 
-  private seedDatabase(): DatabaseState {
+  // Starter data written once, when the MongoDB database is first created
+  public createSeedState(): DatabaseState {
     const orgId = 'org-apex-01';
 
     const organizations: Organization[] = [
@@ -2718,6 +2724,5 @@ class MemoryDatabase {
   }
 }
 
-// Cached on globalThis so Next.js dev hot reloads (which re-evaluate this module) do not re-seed the database
-const globalForDb = globalThis as unknown as { __db?: MemoryDatabase };
-export const db = (globalForDb.__db ??= new MemoryDatabase());
+export const db = new ProcurementDatabase();
+export const createSeedState = () => db.createSeedState();

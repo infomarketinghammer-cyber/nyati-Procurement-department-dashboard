@@ -65,12 +65,18 @@ export function sanitizeUser(user: any): SessionUser {
   return safeUser as SessionUser;
 }
 
-function hashPassword(raw: string): Buffer {
-  return crypto.createHash('sha256').update(raw).digest();
+// Stored as scrypt$<salt>$<hash>; plain-text passwords are never written to the database
+export function hashPassword(raw: string): string {
+  const salt = crypto.randomBytes(16);
+  return ['scrypt', salt.toString('base64url'), crypto.scryptSync(raw, salt, 32).toString('base64url')].join('$');
 }
 
 export function passwordsMatch(input: string, stored: string): boolean {
-  return crypto.timingSafeEqual(hashPassword(input), hashPassword(stored));
+  const [scheme, salt, hash] = stored.split('$');
+  if (scheme !== 'scrypt' || !salt || !hash) return false;
+  const expected = Buffer.from(hash, 'base64url');
+  const given = crypto.scryptSync(input, Buffer.from(salt, 'base64url'), 32);
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
 }
 
 export function isAdminRole(role: UserRole | null | undefined) {

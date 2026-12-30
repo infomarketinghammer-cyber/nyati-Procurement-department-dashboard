@@ -3,6 +3,7 @@
 import { NextResponse } from 'next/server';
 
 import { db } from './db';
+import { runWithDatabase } from './store';
 import { isAdminRole, sanitizeUser, verifySessionToken, type SessionUser } from './auth';
 import type { UserRole } from '../types';
 
@@ -71,6 +72,16 @@ export function resolveSession(req: Request) {
   };
 }
 
+// Runs a handler with the database loaded, answering 503 when MongoDB cannot be reached or the save fails
+export async function withDatabase(req: Request, handler: () => Response | Promise<Response>): Promise<Response> {
+  try {
+    return await runWithDatabase(req.method === 'GET' || req.method === 'HEAD', handler);
+  } catch (err) {
+    console.error('[db] Request failed:', err);
+    return json({ error: 'The database is unavailable or the change could not be saved. Please try again.' }, 503);
+  }
+}
+
 function readQuery(req: Request): Query {
   const query: Query = {};
   for (const [key, value] of new URL(req.url).searchParams) {
@@ -86,28 +97,32 @@ function wrap<P>(handler: Handler<P>, adminOnly: boolean) {
     const body = hasBody ? await readJsonBody(req) : {};
     if (body === undefined) return badRequestBody();
 
-    const session = resolveSession(req);
-    if (!session.user) {
-      return json({ error: UNAUTHORIZED_ERROR }, 401);
-    }
-    // Strict role guard for Admin / HOD governance endpoints
-    if (adminOnly && !isAdminRole(session.userRole)) {
-      return json({ error: 'Forbidden: This action requires Head of Department (LEGAL_HEAD) or SUPER_ADMIN authorization.' }, 403);
-    }
+    const params = segment?.params ? await segment.params : ({} as P);
 
-    const user = session.user;
-    return handler({
-      req,
-      user,
-      userId: user.id,
-      userRole: user.role,
-      organizationId: session.organizationId,
-      sessionToken: session.sessionToken!,
-      // Audit identity of the authenticated caller
-      actor: () => ({ userId: user.id, userName: user.name, userRole: user.role }),
-      body,
-      query: readQuery(req),
-      params: segment?.params ? await segment.params : ({} as P),
+    return withDatabase(req, () => {
+      const session = resolveSession(req);
+      if (!session.user) {
+        return json({ error: UNAUTHORIZED_ERROR }, 401);
+      }
+      // Strict role guard for Admin / HOD governance endpoints
+      if (adminOnly && !isAdminRole(session.userRole)) {
+        return json({ error: 'Forbidden: This action requires Head of Department (LEGAL_HEAD) or SUPER_ADMIN authorization.' }, 403);
+      }
+
+      const user = session.user;
+      return handler({
+        req,
+        user,
+        userId: user.id,
+        userRole: user.role,
+        organizationId: session.organizationId,
+        sessionToken: session.sessionToken!,
+        // Audit identity of the authenticated caller
+        actor: () => ({ userId: user.id, userName: user.name, userRole: user.role }),
+        body,
+        query: readQuery(req),
+        params,
+      });
     });
   };
 }

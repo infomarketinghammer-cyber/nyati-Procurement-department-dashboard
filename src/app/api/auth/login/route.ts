@@ -1,6 +1,6 @@
 import { db } from '@/src/server/db';
 import { passwordsMatch, sanitizeUser, signSessionToken } from '@/src/server/auth';
-import { badRequestBody, json, readJsonBody } from '@/src/server/http';
+import { badRequestBody, json, readJsonBody, withDatabase } from '@/src/server/http';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -9,6 +9,10 @@ export const dynamic = 'force-dynamic';
 export async function POST(req: Request) {
   const body = await readJsonBody(req);
   if (body === undefined) return badRequestBody();
+  return withDatabase(req, () => login(body));
+}
+
+function login(body: any): Response {
   const { email, password } = body || {};
   const state = db.getState();
 
